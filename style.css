@@ -10,12 +10,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .theme-toggle { padding: 3px 5px; border: 0; background: transparent; color: var(--muted); font: 24px/1 system-ui, sans-serif; }
 .masthead { padding: 48px 0 40px; }
 .masthead-article { padding-bottom: 12px; }
-.section-heading, .entry-date, footer { font: 500 11px/1.4 system-ui, sans-serif; letter-spacing: .13em; }
+.entry-date, footer { font: 500 11px/1.4 system-ui, sans-serif; letter-spacing: .13em; }
 .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .site-title { min-width: 0; font: 400 clamp(32px, 7vw, 59px)/1.1 Georgia, serif; letter-spacing: -.045em; margin: 0; overflow-wrap: anywhere; }
-.tagline { margin: 13px 0 0; color: var(--muted); font: italic 13px/1.5 Georgia, serif; }
-.section-heading { border-bottom: 1px solid var(--line); color: var(--faint); display: flex; justify-content: flex-end; align-items: center; padding-bottom: 16px; }
-.sort-toggle { color: var(--muted); border: 0; background: none; font: 11px/1.4 system-ui, sans-serif; letter-spacing: .03em; padding: 3px 0 3px 10px; }
+.tagline-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; }
+.tagline { margin: 0; color: var(--muted); font: italic 13px/1.5 Georgia, serif; }
+.sort-toggle { color: var(--muted); border: 0; background: none; font: 11px/1.4 system-ui, sans-serif; letter-spacing: .03em; padding: 3px 0 3px 10px; white-space: nowrap; }
+#entries { border-top: 1px solid var(--line); }
 .entry { padding: 44px 0 54px; border-bottom: 1px solid var(--line); }
 #entries > .entry:first-child { padding-top: 26px; }
 .entry-date { color: var(--faint); letter-spacing: .08em; }
