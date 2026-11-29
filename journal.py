@@ -97,13 +97,13 @@ def layout(content, root, title='', article=False):
     script_version = hashlib.sha256((ROOT / 'reading.js').read_bytes()).hexdigest()[:12]
     style_version = hashlib.sha256((ROOT / 'style.css').read_bytes()).hexdigest()[:12]
     site_title_tag = 'p' if article else 'h1'
-    top = f'<a class="back" href="{root}">← 返回 / Back</a>' if article else ''
+    back = f'<a class="back" href="{root}">← 返回 / Back</a>' if article else ''
     return f'''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
 <title>{escape(head_title)}</title><script src="{root}reading.js?v={script_version}"></script><link rel="stylesheet" href="{root}style.css?v={style_version}"></head>
 <body><a class="skip" href="#writing">跳至正文</a><div class="shell"><header class="masthead{' masthead-article' if article else ''}"><div class="brand-row"><{site_title_tag} class="site-title"><a href="{root}">YanrhArchive</a></{site_title_tag}><button class="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题" hidden>☾</button></div><p class="tagline">Welcome to learn about me</p></header>
-{top}<main id="writing">{content}</main><footer><span>YanrhArchive</span><a href="#" aria-label="返回顶部">↑</a></footer></div></body></html>'''
+<main id="writing">{content}{back}</main><footer><span>YanrhArchive</span><a href="#" aria-label="返回顶部">↑</a></footer></div></body></html>'''
 
 
 def card(entry, full=False):
