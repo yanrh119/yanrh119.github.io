@@ -1,4 +1,4 @@
-"""Build a small static journal from content/*/index.md."""
+"""Build a small static journal from content/*/content.md."""
 import argparse
 import datetime as dt
 import functools
@@ -21,19 +21,14 @@ escape = lambda value: html.escape(str(value), quote=True)
 
 def entries():
     result = []
+    slugs = set()
     for folder in sorted((ROOT / 'content').iterdir()):
         if not folder.is_dir():
             continue
-        files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() == '.md')
-        if not files:
+        # Match the exact spelling even on case-insensitive local filesystems.
+        path = next((p for p in folder.iterdir() if p.name == 'content.md' and p.is_file()), None)
+        if path is None:
             continue
-        index = folder / 'index.md'
-        if index in files:
-            path = index
-        elif len(files) == 1:
-            path = files[0]
-        else:
-            raise ValueError(f'{folder}: 存在多个 Markdown 文件，请保留一个或使用 index.md')
         text = path.read_text(encoding='utf-8-sig')
         match = re.match(r'\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)(.*)', text, re.S)
         if not match:
@@ -43,9 +38,12 @@ def entries():
             raise ValueError(f'{path}: 文章信息必须是键值对')
         if meta.get('draft', False):
             continue
-        slug = path.parent.name
+        slug = path.parent.name.lower()
         if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug):
-            raise ValueError(f'{path}: 文件夹名只能用小写字母、数字和连字符')
+            raise ValueError(f'{path}: 文件夹名只能用英文字母、数字和连字符')
+        if slug in slugs:
+            raise ValueError(f'{path}: 文章文件夹名称与另一篇文章冲突（忽略大小写）')
+        slugs.add(slug)
         try:
             date = dt.date.fromisoformat(str(meta['date']))
         except (KeyError, ValueError) as error:
@@ -104,7 +102,7 @@ def layout(content, root, title='', article=False):
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
 <title>{escape(head_title)}</title><script src="{root}reading.js?v={script_version}"></script><link rel="stylesheet" href="{root}style.css?v={style_version}"></head>
-<body><a class="skip" href="#writing">跳至正文</a><div class="shell"><header class="masthead{' masthead-article' if article else ''}"><p class="eyebrow">PERSONAL ARCHIVE</p><div class="brand-row"><{site_title_tag} class="site-title"><a href="{root}">YanrhArchive</a></{site_title_tag}><button class="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题" hidden>☾</button></div><p class="tagline">Welcome to learn about me</p></header>
+<body><a class="skip" href="#writing">跳至正文</a><div class="shell"><header class="masthead{' masthead-article' if article else ''}"><div class="brand-row"><{site_title_tag} class="site-title"><a href="{root}">YanrhArchive</a></{site_title_tag}><button class="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题" hidden>☾</button></div><p class="tagline">Welcome to learn about me</p></header>
 {top}<main id="writing">{content}</main><footer><span>YanrhArchive</span><a href="#" aria-label="返回顶部">↑</a></footer></div></body></html>'''
 
 

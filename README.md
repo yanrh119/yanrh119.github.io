@@ -1,4 +1,4 @@
-# YanrhArcheive
+# YanrhArchive
 
 一个简单的中英文个人随笔站。文章由 Markdown 和同目录中的图片生成；首页按日期列出，默认预览约五行，每篇也有独立链接。
 
@@ -6,18 +6,16 @@
 
 ## 写文章
 
-在 `content/` 下为每篇文章建立一个文件夹（名称使用小写英文字母、数字和连字符），里面放 `index.md` 和这篇文章的图片：
-
-Markdown 文件也可以使用其他名称（例如 `Sound of Silence.md`）。每个文件夹放一篇文章；如果同时有多个 Markdown 文件，生成器优先使用 `index.md`，否则会提示你选择一个文件。图片引用请尽量与实际文件名的大小写一致。
+在 `content/` 下为每篇文章建立一个文件夹（名称使用英文字母、数字和连字符），里面放 `content.md` 和这篇文章的图片。文件夹名称可以有大写字母，但文章链接会使用小写字母，因此不同文章的文件夹名称不能只靠大小写区分。网站只读取每个文件夹中的 `content.md`；其他名称的 Markdown 文件不会发布。图片引用请尽量与实际文件名的大小写一致。
 
 ```text
 content/
   a-summer-day/
-    index.md
+    content.md
     photo.jpg
 ```
 
-`index.md` 示例：
+`content.md` 示例：
 
 ```markdown
 ---
@@ -31,7 +29,7 @@ draft: false
 ![对图片的简短描述](photo.jpg)
 ```
 
-把 `draft` 写成 `true`，该文章及其图片不会进入生成的网站，但提交到公开仓库后仍会公开。模板 `content/example/index.md` 就是一篇草稿。删除 `draft` 或写 `false` 后才会显示在网站上。首页默认展示约五行，读者可以展开全文。
+把 `draft` 写成 `true`，该文章及其图片不会进入生成的网站，但提交到公开仓库后仍会公开。删除 `draft` 或写 `false` 后才会显示在网站上。首页默认展示约五行，读者可以展开全文。
 
 ## 本地预览
 
@@ -47,7 +45,7 @@ python -m venv .venv
 
 ## GitHub Pages
 
-仓库启用 GitHub Pages 的 **GitHub Actions** 发布来源后，向 `main` 推送会自动生成并发布。`dist/` 是生成文件，无需提交。Pages 的项目地址通常为 `https://用户名.github.io/仓库名/`；`用户名.github.io` 仓库可使用根地址。`YanrhArcheive` 是站点名称；如需同名自定义域名，需要另行购买并配置。
+仓库启用 GitHub Pages 的 **GitHub Actions** 发布来源后，向 `main` 推送会自动生成并发布。`dist/` 是生成文件，无需提交。Pages 的项目地址通常为 `https://用户名.github.io/仓库名/`；`用户名.github.io` 仓库可使用根地址。`YanrhArchive` 是站点名称；如需同名自定义域名，需要另行购买并配置。
 
 **隐私：**GitHub Pages 网页可被任何取得网址的人访问；即使添加了禁止搜索引擎索引的提示，也不是访问控制。公开仓库中的所有文件和 Git 提交历史也可被任何人查看，包括标记为草稿的文章及图片。
 
