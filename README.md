@@ -8,6 +8,8 @@
 
 在 `content/` 下为每篇文章建立一个文件夹（名称使用小写英文字母、数字和连字符），里面放 `index.md` 和这篇文章的图片：
 
+Markdown 文件也可以使用其他名称（例如 `Sound of Silence.md`）。每个文件夹放一篇文章；如果同时有多个 Markdown 文件，生成器优先使用 `index.md`，否则会提示你选择一个文件。图片引用请尽量与实际文件名的大小写一致。
+
 ```text
 content/
   a-summer-day/

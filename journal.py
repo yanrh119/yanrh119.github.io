@@ -21,7 +21,19 @@ escape = lambda value: html.escape(str(value), quote=True)
 
 def entries():
     result = []
-    for path in (ROOT / 'content').glob('*/index.md'):
+    for folder in sorted((ROOT / 'content').iterdir()):
+        if not folder.is_dir():
+            continue
+        files = sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() == '.md')
+        if not files:
+            continue
+        index = folder / 'index.md'
+        if index in files:
+            path = index
+        elif len(files) == 1:
+            path = files[0]
+        else:
+            raise ValueError(f'{folder}: 存在多个 Markdown 文件，请保留一个或使用 index.md')
         text = path.read_text(encoding='utf-8-sig')
         match = re.match(r'\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)(.*)', text, re.S)
         if not match:
@@ -56,12 +68,24 @@ def render_body(text, entry, prefix):
         parts = Path(local_path).parts
         if not local_path or '..' in parts or '\\' in local_path:
             raise ValueError(f'{entry["slug"]}: 不支持的相对路径 {value}')
-        asset = entry['folder'] / local_path
+        # Resolve spelling against directory entries even on case-insensitive Windows.
+        # This makes generated image URLs match the files deployed on Linux.
+        asset = entry['folder']
+        for part in parts:
+            choices = list(asset.iterdir()) if asset.is_dir() else []
+            exact = [p for p in choices if p.name == part]
+            matches = exact or [p for p in choices if p.name.casefold() == part.casefold()]
+            if len(matches) != 1:
+                raise ValueError(f'{entry["slug"]}: 图片不存在或名称大小写不明确：{value}')
+            asset = matches[0]
+            if asset.is_symlink() or not asset.resolve().is_relative_to(entry['folder'].resolve()):
+                raise ValueError(f'{entry["slug"]}: 不支持指向文件夹外的图片')
         if not asset.is_file() or asset.suffix.lower() not in IMAGE_EXTENSIONS:
             raise ValueError(f'{entry["slug"]}: 找不到图片或格式不支持：{value}')
         if asset.is_symlink() or not asset.resolve().is_relative_to(entry['folder'].resolve()):
             raise ValueError(f'{entry["slug"]}: 不支持指向文件夹外的图片')
-        url = prefix + quote(local_path, safe='/')
+        canonical_path = asset.relative_to(entry['folder']).as_posix()
+        url = prefix + quote(canonical_path, safe='/')
         if parsed.query:
             url += '?' + parsed.query
         if parsed.fragment:
@@ -71,17 +95,17 @@ def render_body(text, entry, prefix):
 
 
 def layout(content, root, title='', article=False):
-    head_title = f'{title} · YanrhArcheive' if title else 'YanrhArcheive'
+    head_title = f'{title} · YanrhArchive' if title else 'YanrhArchive'
     script_version = hashlib.sha256((ROOT / 'reading.js').read_bytes()).hexdigest()[:12]
     style_version = hashlib.sha256((ROOT / 'style.css').read_bytes()).hexdigest()[:12]
-    top = (f'<a class="back" href="{root}">← 返回 / Back</a>' if article else
-           '<div class="masthead"><p class="eyebrow">A PERSONAL ARCHIVE</p><h1>YanrhArcheive</h1></div>')
+    site_title_tag = 'p' if article else 'h1'
+    top = f'<a class="back" href="{root}">← 返回 / Back</a>' if article else ''
     return f'''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
 <title>{escape(head_title)}</title><script src="{root}reading.js?v={script_version}"></script><link rel="stylesheet" href="{root}style.css?v={style_version}"></head>
-<body><a class="skip" href="#writing">跳至正文</a><div class="shell"><header class="topbar"><a class="wordmark" href="{root}" aria-label="YanrhArcheive 首页">YA<span>.</span></a><button class="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题" hidden>☾</button></header>
-{top}<main id="writing">{content}</main><footer><span>YanrhArcheive</span><a href="#" aria-label="返回顶部">↑</a></footer></div></body></html>'''
+<body><a class="skip" href="#writing">跳至正文</a><div class="shell"><header class="masthead{' masthead-article' if article else ''}"><p class="eyebrow">PERSONAL ARCHIVE</p><div class="brand-row"><{site_title_tag} class="site-title"><a href="{root}">YanrhArchive</a></{site_title_tag}><button class="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题" hidden>☾</button></div><p class="tagline">Welcome to learn about me</p></header>
+{top}<main id="writing">{content}</main><footer><span>YanrhArchive</span><a href="#" aria-label="返回顶部">↑</a></footer></div></body></html>'''
 
 
 def card(entry, full=False):
